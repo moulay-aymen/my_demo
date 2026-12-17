@@ -1,0 +1,257 @@
+{
+  "menu": [
+    {
+      "id": "dish-1",
+      "name": "Saint-Jacques Snackées",
+      "category": "Entrées",
+      "price": 28,
+      "description": "Noix de Saint-Jacques de plongée, mousseline de panais fumé, émulsion au beurre noisette et éclats de truffe noire.",
+      "image": "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Chef's choice"
+      ],
+      "dietary": [
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Mollusques",
+        "Lactose"
+      ],
+      "available": true,
+      "sales": 42
+    },
+    {
+      "id": "dish-2",
+      "name": "Burrata des Pouilles & Figues",
+      "category": "Entrées",
+      "price": 22,
+      "description": "Burrata crémeuse, figues rôties au miel de lavande, réduction de balsamique vieilli 18 ans et pistaches torréfiées.",
+      "image": "https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Végétarien"
+      ],
+      "dietary": [
+        "Végétarien",
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Lactose",
+        "Fruits à coque"
+      ],
+      "available": true,
+      "sales": 32
+    },
+    {
+      "id": "dish-3",
+      "name": "Tartare de Thon Rouge Épicé",
+      "category": "Entrées",
+      "price": 26,
+      "description": "Thon rouge de ligne, avocat brûlé, vinaigrette yuzu-piment d’Espelette et tuile de sésame noir.",
+      "image": "https://images.unsplash.com/photo-1546039907-7fa05f864c02?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Épicé"
+      ],
+      "dietary": [
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Poisson",
+        "Sésame"
+      ],
+      "available": true,
+      "sales": 28
+    },
+    {
+      "id": "dish-4",
+      "name": "Filet de Bœuf Rossini Revisitée",
+      "category": "Plats",
+      "price": 48,
+      "description": "Cœur de filet maturé 28 jours, foie gras poêlé, jus corsé au Madère, pommes Anna croustillantes et truffe.",
+      "image": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Chef's choice"
+      ],
+      "dietary": [
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Lactose"
+      ],
+      "available": true,
+      "sales": 69
+    },
+    {
+      "id": "dish-5",
+      "name": "Bar Sauvage en Croûte d’Herbes",
+      "category": "Plats",
+      "price": 39,
+      "description": "Bar de ligne rôti, fenouil confit à l’orange, beurre blanc au champagne et huile d’aneth.",
+      "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80",
+      "badges": [],
+      "dietary": [
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Poisson",
+        "Lactose"
+      ],
+      "available": true,
+      "sales": 39
+    },
+    {
+      "id": "dish-6",
+      "name": "Risotto Carnaroli aux Morilles",
+      "category": "Plats",
+      "price": 34,
+      "description": "Riz Carnaroli affiné, morilles sauvages, parmesan Reggiano 36 mois et écume de vin jaune.",
+      "image": "https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Végétarien"
+      ],
+      "dietary": [
+        "Végétarien",
+        "Sans gluten"
+      ],
+      "allergens": [
+        "Lactose"
+      ],
+      "available": true,
+      "sales": 34
+    },
+    {
+      "id": "dish-7",
+      "name": "Sphère Chocolat Or 24K",
+      "category": "Desserts",
+      "price": 18,
+      "description": "Coque de chocolat Valrhona 70%, cœur praliné noisette, glace vanille de Madagascar et coulis caramel chaud.",
+      "image": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Chef's choice",
+        "Végétarien"
+      ],
+      "dietary": [
+        "Végétarien"
+      ],
+      "allergens": [
+        "Lactose",
+        "Fruits à coque",
+        "Gluten"
+      ],
+      "available": true,
+      "sales": 54
+    },
+    {
+      "id": "dish-8",
+      "name": "Millefeuille Vanille Bourbon",
+      "category": "Desserts",
+      "price": 16,
+      "description": "Pâte feuilletée inversée caramélisée, crème légère à la vanille Bourbon et touche de fleur de sel.",
+      "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Végétarien"
+      ],
+      "dietary": [
+        "Végétarien"
+      ],
+      "allergens": [
+        "Gluten",
+        "Lactose",
+        "Œufs"
+      ],
+      "available": true,
+      "sales": 30
+    },
+    {
+      "id": "dish-9",
+      "name": "L’Or Noir (Cocktail Signature)",
+      "category": "Boissons",
+      "price": 17,
+      "description": "Whisky tourbé, sirop de miel d’acacia, bitter orange brûlée et fumée de bois de cèdre.",
+      "image": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Chef's choice"
+      ],
+      "dietary": [
+        "Vegan",
+        "Sans gluten"
+      ],
+      "allergens": [],
+      "available": true,
+      "sales": 46
+    },
+    {
+      "id": "dish-10",
+      "name": "Élixir Botanique (Sans alcool)",
+      "category": "Boissons",
+      "price": 12,
+      "description": "Infusion froide romarin-yuzu, tonic artisanal, concombre et zeste de pamplemousse rose.",
+      "image": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=900&q=80",
+      "badges": [
+        "Végétarien"
+      ],
+      "dietary": [
+        "Vegan",
+        "Sans gluten"
+      ],
+      "allergens": [],
+      "available": true,
+      "sales": 24
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-A53051",
+      "customerName": "dsds",
+      "phone": "vsdvds",
+      "mode": "emporter",
+      "items": [
+        {
+          "id": "dish-8",
+          "name": "Millefeuille Vanille Bourbon",
+          "price": 16,
+          "quantity": 1
+        },
+        {
+          "id": "dish-9",
+          "name": "L’Or Noir (Cocktail Signature)",
+          "price": 17,
+          "quantity": 1
+        }
+      ],
+      "total": 33,
+      "status": "Reçue",
+      "createdAt": "2026-12-17T13:37:04.235Z"
+    },
+    {
+      "id": "ORD-8B20C8",
+      "customerName": "dsds",
+      "phone": "vsdvds",
+      "mode": "emporter",
+      "items": [
+        {
+          "id": "dish-4",
+          "name": "Filet de Bœuf Rossini Revisitée",
+          "price": 48,
+          "quantity": 1
+        }
+      ],
+      "total": 48,
+      "status": "Reçue",
+      "createdAt": "2026-12-17T13:36:32.661Z"
+    }
+  ],
+  "reservations": [
+    {
+      "id": "RES-BE450D",
+      "name": "dsd",
+      "email": "",
+      "phone": "dsdsd",
+      "date": "2026-12-17",
+      "time": "20:00",
+      "guests": 2,
+      "notes": "scscs",
+      "status": "En attente",
+      "createdAt": "2026-12-17T14:25:13.020Z"
+    }
+  ]
+}
