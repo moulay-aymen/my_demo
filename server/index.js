@@ -276,6 +276,16 @@ app.post('/api/admin/reset', requireAuth, (req, res) => {
   res.json({ ok: true, message: 'Base de données réinitialisée.' });
 });
 
+// --- SERVIR LE SITE REACT (build Vite) EN PRODUCTION ---
+const DIST_PATH = path.join(__dirname, '..', 'dist');
+if (fs.existsSync(DIST_PATH)) {
+  app.use(express.static(DIST_PATH));
+  // Toute route non-API renvoie index.html (évite "Cannot GET /")
+  app.get(/^\/(?!api\/).*/, (req, res) => {
+    res.sendFile(path.join(DIST_PATH, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
   console.log(`Serveur L'AUREA lancé sur http://localhost:${PORT}`);
 });
