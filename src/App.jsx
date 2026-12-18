@@ -110,19 +110,6 @@ export default function App() {
     >
       <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
 
-      {/* Petit lien discret en haut pour accéder à la page Admin */}
-      <div
-        className={`flex justify-end border-b px-4 py-1 text-[11px] sm:px-8 ${
-          theme === 'dark'
-            ? 'border-white/5 bg-[#0d0d0d] text-[#f5f0e8]/70'
-            : 'border-black/5 bg-[#efe8db] text-[#1a1612]/70'
-        }`}
-      >
-        <a href="#/admin" className="transition hover:text-amber-400 hover:underline">
-          Admin →
-        </a>
-      </div>
-
       <Navbar
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
