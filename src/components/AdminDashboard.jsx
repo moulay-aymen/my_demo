@@ -269,42 +269,42 @@ export default function AdminDashboard({
 
   const isLight = theme === 'light';
 
-  const content = (
+  return (
     <div
-      className={`flex min-h-screen w-full flex-col transition-colors duration-300 ${
+      className={`flex min-h-[100dvh] w-full flex-col overflow-x-hidden transition-colors duration-300 ${
         isLight ? 'bg-[#f7f2e8] text-[#1a1612]' : 'bg-[#0a0a0a] text-[#f5f0e8]'
       }`}
     >
-      {/* En-tête pleine page */}
+      {/* En-tête pleine page adapté mobile */}
       <header
-        className={`sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 backdrop-blur-md sm:px-8 ${
-          isLight ? 'border-black/10 bg-[#f7f2e8]/90' : 'border-white/10 bg-[#0d0d0d]/90'
+        className={`sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b px-3 py-3 backdrop-blur-md sm:px-8 sm:py-4 ${
+          isLight ? 'border-black/10 bg-[#f7f2e8]/95' : 'border-white/10 bg-[#0d0d0d]/95'
         }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {!embedded && handleBack && (
             <button
               type="button"
               onClick={handleBack}
-              className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition ${
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${
                 isLight
                   ? 'border-black/15 hover:bg-black/5'
                   : 'border-white/15 hover:border-amber-400 hover:text-amber-300'
               }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Retour au site
+              <span className="hidden sm:inline">Retour au site</span>
             </button>
           )}
           <div>
-            <p className="font-serif text-xl text-amber-400">Dashboard Manager</p>
+            <p className="font-serif text-lg leading-tight text-amber-400 sm:text-xl">Dashboard Manager</p>
             <p className="text-[10px] uppercase tracking-widest opacity-55">
-              Page dédiée · Temps réel · Ctrl+Shift+A
+              Page dédiée · Temps réel
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {onToggleTheme && (
             <button
               type="button"
@@ -320,18 +320,20 @@ export default function AdminDashboard({
               <button
                 type="button"
                 onClick={resetDemo}
-                className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] hover:border-amber-400 hover:text-amber-300"
+                aria-label="Réinitialiser"
+                className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1.5 text-[11px] hover:border-amber-400 hover:text-amber-300 sm:px-3"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Réinitialiser
+                <span className="hidden sm:inline">Réinitialiser</span>
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-full border border-red-400/30 px-3 py-1.5 text-[11px] text-red-400 hover:bg-red-500/10"
+                aria-label="Déconnexion"
+                className="flex items-center gap-1.5 rounded-full border border-red-400/30 px-2.5 py-1.5 text-[11px] text-red-400 hover:bg-red-500/10 sm:px-3"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Déconnexion
+                <span className="hidden sm:inline">Déconnexion</span>
               </button>
             </>
           )}
@@ -339,10 +341,10 @@ export default function AdminDashboard({
       </header>
 
       {!token ? (
-        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
+        <main className="flex w-full flex-1 flex-col items-center justify-center px-4 py-10">
           <form
             onSubmit={handleLogin}
-            className="space-y-4 rounded-2xl border border-amber-400/25 bg-white/[0.03] p-7 text-center shadow-xl"
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-amber-400/25 bg-white/[0.03] p-6 text-center shadow-xl sm:p-7"
           >
             <Lock className="mx-auto h-8 w-8 text-amber-400" />
             <h1 className="font-serif text-2xl">Accès Sécurisé</h1>
@@ -352,49 +354,49 @@ export default function AdminDashboard({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Mot de passe administrateur"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
             />
             {authError && <p className="text-xs text-red-400">{authError}</p>}
             <button
               type="submit"
-              className="w-full rounded-full bg-amber-400 py-2.5 text-xs font-semibold uppercase tracking-wider text-black"
+              className="w-full rounded-full bg-amber-400 py-3 text-xs font-semibold uppercase tracking-wider text-black"
             >
               Se connecter
             </button>
           </form>
         </main>
       ) : (
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8">
+        <main className="w-full flex-1 px-3 py-4 sm:mx-auto sm:max-w-6xl sm:px-8 sm:py-6">
           <AnimatePresence>
             {banner && (
               <motion.div
                 initial={{ opacity: 0, y: -15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mb-5 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-400/15 px-4 py-3 text-xs text-amber-200"
+                className="mb-4 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-400/15 px-3 py-3 text-xs text-amber-200 sm:px-4"
               >
-                <Bell className="h-4 w-4 animate-bounce text-amber-400" />
-                {banner}
+                <Bell className="h-4 w-4 shrink-0 animate-bounce text-amber-400" />
+                <span className="truncate">{banner}</span>
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Statistiques */}
           {overview && (
-            <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="mb-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Commandes</p>
-                <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.ordersCount}</p>
+                <p className="mt-1 font-serif text-xl text-amber-400 sm:text-2xl">{overview.stats.ordersCount}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Chiffre d’affaires</p>
-                <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.revenue} €</p>
+                <p className="mt-1 font-serif text-xl text-amber-400 sm:text-2xl">{overview.stats.revenue} €</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Réservations</p>
-                <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.reservationsCount}</p>
+                <p className="mt-1 font-serif text-xl text-amber-400 sm:text-2xl">{overview.stats.reservationsCount}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 sm:p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Top plat</p>
                 <p className="mt-1 truncate text-xs font-medium text-amber-300">
                   {overview.stats?.topDish?.name ?? '—'}
@@ -404,7 +406,7 @@ export default function AdminDashboard({
           )}
 
           {/* Onglets */}
-          <div className="mb-5 flex flex-wrap gap-2 border-b border-white/10 pb-3">
+          <div className="mb-4 flex gap-2 overflow-x-auto border-b border-white/10 pb-3">
             {[
               { id: 'orders', label: 'Commandes', badge: unreadOrders },
               { id: 'reservations', label: 'Réservations' },
@@ -417,7 +419,7 @@ export default function AdminDashboard({
                   setTab(t.id);
                   if (t.id === 'orders') setUnreadOrders(0);
                 }}
-                className={`relative rounded-full px-4 py-1.5 text-xs uppercase tracking-wider ${
+                className={`relative shrink-0 rounded-full px-4 py-1.5 text-xs uppercase tracking-wider ${
                   tab === t.id ? 'bg-amber-400 font-semibold text-black' : 'border border-white/15'
                 }`}
               >
@@ -435,7 +437,7 @@ export default function AdminDashboard({
           {tab === 'orders' && overview && (
             <div className="space-y-3">
               {overview.orders.map((order) => (
-                <div key={order.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs">
+                <div key={order.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-xs sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="font-mono text-amber-400">{order.id}</span> · <strong>{order.customerName}</strong> ({order.mode})
@@ -477,7 +479,7 @@ export default function AdminDashboard({
               {overview.reservations.map((r) => (
                 <div
                   key={r.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-4 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 text-xs sm:p-4"
                 >
                   <div>
                     <p>
@@ -522,12 +524,12 @@ export default function AdminDashboard({
                   placeholder="Nom du plat"
                   value={newDish.name}
                   onChange={(e) => setNewDish({ ...newDish, name: e.target.value })}
-                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs"
+                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-xs"
                 />
                 <select
                   value={newDish.category}
                   onChange={(e) => setNewDish({ ...newDish, category: e.target.value })}
-                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs"
+                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-xs"
                 >
                   <option className="bg-[#141414]">Entrées</option>
                   <option className="bg-[#141414]">Plats</option>
@@ -540,11 +542,11 @@ export default function AdminDashboard({
                   placeholder="Prix (€)"
                   value={newDish.price}
                   onChange={(e) => setNewDish({ ...newDish, price: e.target.value })}
-                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs"
+                  className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-xs"
                 />
                 <button
                   type="submit"
-                  className="flex items-center justify-center gap-1 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-black"
+                  className="flex items-center justify-center gap-1 rounded-lg bg-amber-400 px-3 py-2 text-xs font-semibold text-black"
                 >
                   <Plus className="h-3.5 w-3.5" /> Ajouter
                 </button>
@@ -553,7 +555,7 @@ export default function AdminDashboard({
               {overview.menu.map((dish) => (
                 <div
                   key={dish.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-2.5 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-white/10 px-3.5 py-2.5 text-xs sm:px-4"
                 >
                   <span className={dish.available ? '' : 'line-through opacity-40'}>
                     {dish.name} — <strong className="text-amber-400">{dish.price} €</strong>
@@ -573,6 +575,4 @@ export default function AdminDashboard({
       )}
     </div>
   );
-
-  return content;
 }
