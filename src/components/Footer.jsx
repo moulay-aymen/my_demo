@@ -32,6 +32,13 @@ export default function Footer() {
             {subscribed ? 'Inscrit ✓' : 'OK'}
           </button>
         </form>
+
+        <a
+          href="#/admin"
+          className="rounded-full border border-amber-400/35 px-4 py-2 text-[11px] uppercase tracking-wider text-amber-300 transition hover:bg-amber-400/15"
+        >
+          Admin Dashboard
+        </a>
       </div>
     </footer>
   );
