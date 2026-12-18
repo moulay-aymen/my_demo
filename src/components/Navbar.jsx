@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ShoppingBag, Sun, Moon, SplitSquareHorizontal, Menu, X } from 'lucide-react';
+import { ShoppingBag, Sun, Moon, Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config';
 
-export default function Navbar({ cartCount, onOpenCart, onOpenDemo, theme, onToggleTheme }) {
+export default function Navbar({ cartCount, onOpenCart, theme, onToggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,15 +39,6 @@ export default function Navbar({ cartCount, onOpenCart, onOpenDemo, theme, onTog
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={onOpenDemo}
-            className="hidden items-center gap-1.5 rounded-full border border-amber-400/40 px-3 py-1.5 text-[11px] uppercase tracking-wider text-amber-300 transition hover:bg-amber-400/15 lg:flex"
-            title="Mode présentation client (Écran divisé)"
-          >
-            <SplitSquareHorizontal className="h-3.5 w-3.5" />
-            Démo Live
-          </button>
-
           <button
             onClick={onToggleTheme}
             aria-label="Changer de thème"
@@ -98,15 +89,6 @@ export default function Navbar({ cartCount, onOpenCart, onOpenDemo, theme, onTog
               {l.label}
             </a>
           ))}
-          <button
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenDemo();
-            }}
-            className="text-left text-sm uppercase tracking-widest text-amber-400"
-          >
-            Voir la démo live
-          </button>
         </div>
       )}
     </header>
