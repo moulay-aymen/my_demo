@@ -22,7 +22,7 @@ export default function App() {
   const [menuError, setMenuError] = useState('');
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminPage, setAdminPage] = useState(() => window.location.hash === '#/admin');
   const [demoOpen, setDemoOpen] = useState(false);
 
   // Écran d'intro cinématographique
@@ -36,16 +36,25 @@ export default function App() {
     document.documentElement.classList.toggle('light', theme === 'light');
   }, [theme]);
 
-  // Raccourci secret Ctrl+Shift+A pour ouvrir le dashboard manager
+  // Synchronisation avec #/admin + raccourci Ctrl+Shift+A
   useEffect(() => {
+    const onHashChange = () => {
+      setAdminPage(window.location.hash === '#/admin');
+    };
+
     const onKey = (e) => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
-        setAdminOpen((prev) => !prev);
+        window.location.hash = window.location.hash === '#/admin' ? '' : '#/admin';
       }
     };
+
+    window.addEventListener('hashchange', onHashChange);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('keydown', onKey);
+    };
   }, []);
 
   // Chargement du menu depuis l'API Express
@@ -56,7 +65,9 @@ export default function App() {
         return res.json();
       })
       .then((data) => setMenu(data))
-      .catch(() => setMenuError('Impossible de charger la carte (vérifiez que le serveur backend est démarré).'));
+      .catch(() =>
+        setMenuError('Impossible de charger la carte (vérifiez que le serveur backend est démarré).')
+      );
   }, []);
 
   function addToCart(dish, qty = 1) {
@@ -81,13 +92,25 @@ export default function App() {
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
+  // Page complète Admin Dashboard
+  if (adminPage) {
+    return (
+      <AdminDashboard
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onBack={() => {
+          window.location.hash = '';
+        }}
+      />
+    );
+  }
+
   return (
     <div
-      className={`min-h-screen transition-colors duration-500 ${
+      className={`min-h-screen overflow-x-hidden transition-colors duration-500 ${
         theme === 'dark' ? 'bg-[#0a0a0a] text-[#f5f0e8]' : 'bg-[#f7f2e8] text-[#1a1612]'
       }`}
     >
-
       <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
 
       <Navbar
@@ -119,7 +142,6 @@ export default function App() {
         onClearCart={() => setCart([])}
       />
 
-      <AdminDashboard open={adminOpen} onClose={() => setAdminOpen(false)} />
       <SplitDemoModal open={demoOpen} onClose={() => setDemoOpen(false)} />
       <AgencyBanner onOpenDemo={() => setDemoOpen(true)} />
     </div>

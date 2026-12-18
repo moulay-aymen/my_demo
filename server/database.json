@@ -221,23 +221,6 @@
       "total": 33,
       "status": "Reçue",
       "createdAt": "2026-12-17T13:37:04.235Z"
-    },
-    {
-      "id": "ORD-8B20C8",
-      "customerName": "dsds",
-      "phone": "vsdvds",
-      "mode": "emporter",
-      "items": [
-        {
-          "id": "dish-4",
-          "name": "Filet de Bœuf Rossini Revisitée",
-          "price": 48,
-          "quantity": 1
-        }
-      ],
-      "total": 48,
-      "status": "Reçue",
-      "createdAt": "2026-12-17T13:36:32.661Z"
     }
   ],
   "reservations": [

@@ -1,9 +1,16 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, X, RotateCcw, Bell, Trash2, Eye, EyeOff, Plus } from 'lucide-react';
+import { Lock, ArrowLeft, RotateCcw, Bell, Trash2, Eye, EyeOff, Plus, Sun, Moon, LogOut } from 'lucide-react';
 import { playOrderChime } from '../utils/sound';
 
-export default function AdminDashboard({ open, onClose, embedded = false }) {
+export default function AdminDashboard({
+  open = true,
+  onClose,
+  onBack,
+  embedded = false,
+  theme = 'dark',
+  onToggleTheme,
+}) {
   const [token, setToken] = useState(() => sessionStorage.getItem('admin_token') || '');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
@@ -13,8 +20,8 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
   const [unreadOrders, setUnreadOrders] = useState(0);
   const [newDish, setNewDish] = useState({ name: '', category: 'Plats', price: '', description: '' });
 
-  // Garde la dernière version de overview en mémoire pour rollback en cas d'erreur réseau
   const prevOverviewRef = useRef(null);
+  const handleBack = onBack || onClose;
 
   const fetchOverview = useCallback(async (activeToken) => {
     try {
@@ -39,8 +46,7 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
     if (!open || !token) return;
     fetchOverview(token);
 
-    // Connexion Server-Sent Events temps réel uniquement quand le dashboard est ouvert
-    const es = new EventSource(`/api/admin/stream?token=${token}`);
+    const es = new EventSource(`/api/admin/stream?token=${encodeURIComponent(token)}`);
 
     es.addEventListener('new_order', (e) => {
       const order = JSON.parse(e.data);
@@ -122,6 +128,12 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
     }
   }
 
+  function handleLogout() {
+    sessionStorage.removeItem('admin_token');
+    setToken('');
+    setOverview(null);
+  }
+
   async function updateOrderStatus(id, status) {
     prevOverviewRef.current = overview;
     setOverview((prev) =>
@@ -139,7 +151,6 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
     }
   }
 
-  // Suppression instantanée sans refresh d'une commande
   async function deleteOrder(id) {
     prevOverviewRef.current = overview;
     setOverview((prev) => {
@@ -183,7 +194,6 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
     }
   }
 
-  // Suppression instantanée sans refresh d'une réservation
   async function deleteReservation(id) {
     prevOverviewRef.current = overview;
     setOverview((prev) => {
@@ -257,62 +267,111 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
 
   if (!open) return null;
 
+  const isLight = theme === 'light';
+
   const content = (
-    <div className="flex h-full flex-col bg-[#0d0d0d] text-[#f5f0e8]">
-      {/* En-tête */}
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-        <div>
-          <p className="font-serif text-xl text-amber-400">Dashboard Manager</p>
-          <p className="text-[10px] uppercase tracking-widest opacity-55">Temps réel · Ctrl+Shift+A</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {token && (
+    <div
+      className={`flex min-h-screen w-full flex-col transition-colors duration-300 ${
+        isLight ? 'bg-[#f7f2e8] text-[#1a1612]' : 'bg-[#0a0a0a] text-[#f5f0e8]'
+      }`}
+    >
+      {/* En-tête pleine page */}
+      <header
+        className={`sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 backdrop-blur-md sm:px-8 ${
+          isLight ? 'border-black/10 bg-[#f7f2e8]/90' : 'border-white/10 bg-[#0d0d0d]/90'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          {!embedded && handleBack && (
             <button
               type="button"
-              onClick={resetDemo}
-              className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] hover:border-amber-400 hover:text-amber-300"
+              onClick={handleBack}
+              className={`flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition ${
+                isLight
+                  ? 'border-black/15 hover:bg-black/5'
+                  : 'border-white/15 hover:border-amber-400 hover:text-amber-300'
+              }`}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Réinitialiser
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Retour au site
             </button>
           )}
-          {!embedded && (
-            <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-white/10">
-              <X className="h-5 w-5" />
+          <div>
+            <p className="font-serif text-xl text-amber-400">Dashboard Manager</p>
+            <p className="text-[10px] uppercase tracking-widest opacity-55">
+              Page dédiée · Temps réel · Ctrl+Shift+A
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label="Changer le thème"
+              className="rounded-full border border-white/15 p-2 hover:border-amber-400 hover:text-amber-300"
+            >
+              {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
+          )}
+          {token && (
+            <>
+              <button
+                type="button"
+                onClick={resetDemo}
+                className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] hover:border-amber-400 hover:text-amber-300"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Réinitialiser
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 rounded-full border border-red-400/30 px-3 py-1.5 text-[11px] text-red-400 hover:bg-red-500/10"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Déconnexion
+              </button>
+            </>
           )}
         </div>
-      </div>
+      </header>
 
       {!token ? (
-        <form onSubmit={handleLogin} className="mx-auto my-auto w-full max-w-xs space-y-4 p-6 text-center">
-          <Lock className="mx-auto h-8 w-8 text-amber-400" />
-          <h3 className="font-serif text-2xl">Accès Sécurisé</h3>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mot de passe administrateur"
-            className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
-          />
-          {authError && <p className="text-xs text-red-400">{authError}</p>}
-          <button
-            type="submit"
-            className="w-full rounded-full bg-amber-400 py-2.5 text-xs font-semibold uppercase tracking-wider text-black"
+        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-12">
+          <form
+            onSubmit={handleLogin}
+            className="space-y-4 rounded-2xl border border-amber-400/25 bg-white/[0.03] p-7 text-center shadow-xl"
           >
-            Se connecter
-          </button>
-        </form>
+            <Lock className="mx-auto h-8 w-8 text-amber-400" />
+            <h1 className="font-serif text-2xl">Accès Sécurisé</h1>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mot de passe administrateur"
+              className="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-sm focus:border-amber-400 focus:outline-none"
+            />
+            {authError && <p className="text-xs text-red-400">{authError}</p>}
+            <button
+              type="submit"
+              className="w-full rounded-full bg-amber-400 py-2.5 text-xs font-semibold uppercase tracking-wider text-black"
+            >
+              Se connecter
+            </button>
+          </form>
+        </main>
       ) : (
-        <div className="flex-1 overflow-y-auto p-5">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8">
           <AnimatePresence>
             {banner && (
               <motion.div
                 initial={{ opacity: 0, y: -15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mb-4 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-400/15 px-4 py-3 text-xs text-amber-200"
+                className="mb-5 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-400/15 px-4 py-3 text-xs text-amber-200"
               >
                 <Bell className="h-4 w-4 animate-bounce text-amber-400" />
                 {banner}
@@ -323,27 +382,29 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
           {/* Statistiques */}
           {overview && (
             <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Commandes</p>
                 <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.ordersCount}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Chiffre d’affaires</p>
                 <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.revenue} €</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Réservations</p>
                 <p className="mt-1 font-serif text-2xl text-amber-400">{overview.stats.reservationsCount}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-[10px] uppercase tracking-wider opacity-55">Top plat</p>
-                <p className="mt-1 truncate text-xs font-medium text-amber-200">{overview.stats.topDish.name}</p>
+                <p className="mt-1 truncate text-xs font-medium text-amber-300">
+                  {overview.stats?.topDish?.name ?? '—'}
+                </p>
               </div>
             </div>
           )}
 
           {/* Onglets */}
-          <div className="mb-4 flex gap-2 border-b border-white/10 pb-3">
+          <div className="mb-5 flex flex-wrap gap-2 border-b border-white/10 pb-3">
             {[
               { id: 'orders', label: 'Commandes', badge: unreadOrders },
               { id: 'reservations', label: 'Réservations' },
@@ -362,7 +423,9 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
               >
                 {t.label}
                 {t.badge > 0 && (
-                  <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[9px] text-white">{t.badge}</span>
+                  <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[9px] text-white">
+                    {t.badge}
+                  </span>
                 )}
               </button>
             ))}
@@ -379,7 +442,9 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
                     </div>
                     <span className="font-serif text-lg text-amber-300">{order.total} €</span>
                   </div>
-                  <p className="mt-1 opacity-65">{order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}</p>
+                  <p className="mt-1 opacity-65">
+                    {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                  </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {['Reçue', 'En préparation', 'Prête'].map((s) => (
                       <button
@@ -387,7 +452,7 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
                         key={s}
                         onClick={() => updateOrderStatus(order.id, s)}
                         className={`rounded-full px-2.5 py-1 text-[10px] ${
-                          order.status === s ? 'bg-amber-400 text-black font-semibold' : 'border border-white/15'
+                          order.status === s ? 'bg-amber-400 font-semibold text-black' : 'border border-white/15'
                         }`}
                       >
                         {s}
@@ -410,10 +475,17 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
           {tab === 'reservations' && overview && (
             <div className="space-y-3">
               {overview.reservations.map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-4 text-xs">
+                <div
+                  key={r.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-4 text-xs"
+                >
                   <div>
-                    <p><strong>{r.name}</strong> · {r.guests} pers.</p>
-                    <p className="opacity-65">{r.date} à {r.time} · {r.phone}</p>
+                    <p>
+                      <strong>{r.name}</strong> · {r.guests} pers.
+                    </p>
+                    <p className="opacity-65">
+                      {r.date} à {r.time} · {r.phone}
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     {['En attente', 'Confirmée'].map((s) => (
@@ -422,7 +494,7 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
                         key={s}
                         onClick={() => updateResStatus(r.id, s)}
                         className={`rounded-full px-3 py-1 text-[10px] ${
-                          r.status === s ? 'bg-amber-400 text-black font-semibold' : 'border border-white/15'
+                          r.status === s ? 'bg-amber-400 font-semibold text-black' : 'border border-white/15'
                         }`}
                       >
                         {s}
@@ -479,29 +551,28 @@ export default function AdminDashboard({ open, onClose, embedded = false }) {
               </form>
 
               {overview.menu.map((dish) => (
-                <div key={dish.id} className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-2.5 text-xs">
+                <div
+                  key={dish.id}
+                  className="flex items-center justify-between rounded-xl border border-white/10 px-4 py-2.5 text-xs"
+                >
                   <span className={dish.available ? '' : 'line-through opacity-40'}>
                     {dish.name} — <strong className="text-amber-400">{dish.price} €</strong>
                   </span>
                   <button type="button" onClick={() => toggleDish(dish)} className="text-amber-300">
-                    {dish.available ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 opacity-50" />}
+                    {dish.available ? (
+                      <Eye className="h-4 w-4" />
+                    ) : (
+                      <EyeOff className="h-4 w-4 opacity-50" />
+                    )}
                   </button>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </main>
       )}
     </div>
   );
 
-  if (embedded) return content;
-
-  return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="h-[88vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-amber-400/30 shadow-2xl">
-        {content}
-      </div>
-    </div>
-  );
+  return content;
 }
