@@ -11,6 +11,9 @@ const __dirname = path.dirname(__filename);
 const DB_PATH = path.join(__dirname, 'database.json');
 const PORT = process.env.PORT || 3001;
 
+const DEFAULT_DISH_IMAGE =
+  'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80';
+
 // Mot de passe admin vérifié UNIQUEMENT côté serveur (configurable via variable d'environnement)
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin2026';
 
@@ -22,7 +25,7 @@ let sseClients = [];
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 // Lecture / écriture du fichier database.json
 function readDB() {
@@ -41,6 +44,15 @@ function writeDB(data) {
 function broadcastEvent(eventType, payload) {
   const data = `event: ${eventType}\ndata: ${JSON.stringify(payload)}\n\n`;
   sseClients.forEach((client) => client.res.write(data));
+}
+
+function sanitizeImage(rawImage) {
+  if (typeof rawImage !== 'string') return DEFAULT_DISH_IMAGE;
+  const trimmed = rawImage.trim();
+  if (!trimmed) return DEFAULT_DISH_IMAGE;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(trimmed)) return trimmed;
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) return trimmed;
+  return DEFAULT_DISH_IMAGE;
 }
 
 // Middleware d'authentification admin
@@ -64,11 +76,36 @@ app.get('/api/menu', (req, res) => {
   res.json(db.menu.filter((item) => item.available));
 });
 
+// Liste publique des commandes en cours (sans téléphone)
+app.get('/api/orders', (req, res) => {
+  const db = readDB();
+  res.json(
+    db.orders.map((o) => ({
+      id: o.id,
+      customerName: o.customerName,
+      mode: o.mode,
+      address: o.address || '',
+      total: o.total,
+      status: o.status,
+      createdAt: o.createdAt,
+    }))
+  );
+});
+
 // Créer une commande client
 app.post('/api/orders', (req, res) => {
-  const { customerName, phone, mode, items } = req.body;
+  const { customerName, phone, mode, address = '', items } = req.body;
+  const normalizedMode = ['sur place', 'emporter', 'livraison'].includes(mode) ? mode : 'emporter';
+  const trimmedAddress = typeof address === 'string' ? address.trim() : '';
+
   if (!customerName || !phone || !Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'Veuillez renseigner tous les champs et ajouter au moins un plat.' });
+    return res
+      .status(400)
+      .json({ error: 'Veuillez renseigner tous les champs et ajouter au moins un plat.' });
+  }
+
+  if (normalizedMode === 'livraison' && !trimmedAddress) {
+    return res.status(400).json({ error: 'Veuillez renseigner l’adresse de livraison.' });
   }
 
   const db = readDB();
@@ -84,7 +121,8 @@ app.post('/api/orders', (req, res) => {
     id: `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
     customerName: customerName.trim(),
     phone: phone.trim(),
-    mode: ['sur place', 'emporter', 'livraison'].includes(mode) ? mode : 'emporter',
+    mode: normalizedMode,
+    address: normalizedMode === 'livraison' ? trimmedAddress : '',
     items,
     total,
     status: 'Reçue',
@@ -104,7 +142,44 @@ app.get('/api/orders/:id', (req, res) => {
   const db = readDB();
   const order = db.orders.find((o) => o.id === req.params.id);
   if (!order) return res.status(404).json({ error: 'Commande introuvable.' });
-  res.json({ id: order.id, status: order.status, total: order.total, mode: order.mode, createdAt: order.createdAt });
+  res.json({
+    id: order.id,
+    customerName: order.customerName,
+    status: order.status,
+    total: order.total,
+    mode: order.mode,
+    address: order.address || '',
+    items: order.items,
+    createdAt: order.createdAt,
+  });
+});
+
+// Retirer / annuler une commande côté client
+app.delete('/api/orders/:id', (req, res) => {
+  const db = readDB();
+  const exists = db.orders.some((o) => o.id === req.params.id);
+  if (!exists) return res.status(404).json({ error: 'Commande introuvable.' });
+
+  db.orders = db.orders.filter((o) => o.id !== req.params.id);
+  writeDB(db);
+  broadcastEvent('order_deleted', { id: req.params.id });
+  res.json({ ok: true });
+});
+
+// Liste publique des réservations en cours (sans téléphone ni email)
+app.get('/api/reservations', (req, res) => {
+  const db = readDB();
+  res.json(
+    db.reservations.map((r) => ({
+      id: r.id,
+      name: r.name,
+      date: r.date,
+      time: r.time,
+      guests: r.guests,
+      status: r.status,
+      createdAt: r.createdAt,
+    }))
+  );
 });
 
 // Créer une réservation client
@@ -133,6 +208,33 @@ app.post('/api/reservations', (req, res) => {
 
   broadcastEvent('new_reservation', newRes);
   res.status(201).json(newRes);
+});
+
+// Suivre le statut d'une réservation côté client
+app.get('/api/reservations/:id', (req, res) => {
+  const db = readDB();
+  const reservation = db.reservations.find((r) => r.id === req.params.id);
+  if (!reservation) return res.status(404).json({ error: 'Réservation introuvable.' });
+  res.json({
+    id: reservation.id,
+    name: reservation.name,
+    date: reservation.date,
+    time: reservation.time,
+    guests: reservation.guests,
+    status: reservation.status,
+    createdAt: reservation.createdAt,
+  });
+});
+
+// Retirer / annuler une réservation côté client
+app.delete('/api/reservations/:id', (req, res) => {
+  const db = readDB();
+  const exists = db.reservations.some((r) => r.id === req.params.id);
+  if (!exists) return res.status(404).json({ error: 'Réservation introuvable.' });
+
+  db.reservations = db.reservations.filter((r) => r.id !== req.params.id);
+  writeDB(db);
+  res.json({ ok: true });
 });
 
 // --- AUTHENTIFICATION ADMIN ---
@@ -189,6 +291,70 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
   });
 });
 
+// Créer une commande en présentiel (sur place / à emporter / livraison)
+app.post('/api/admin/orders', requireAuth, (req, res) => {
+  const { customerName, phone = '', mode = 'sur place', address = '', items = [] } = req.body ?? {};
+
+  if (!customerName || typeof customerName !== 'string' || !customerName.trim()) {
+    return res.status(400).json({ error: 'Le nom du client ou le numéro de table est requis.' });
+  }
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ error: 'Au moins un plat est requis.' });
+  }
+
+  const db = readDB();
+
+  const normalizedItems = items
+    .map((raw) => {
+      const dish = db.menu.find((d) => String(d.id) === String(raw.id));
+      const qty = Math.max(1, Number.parseInt(raw.quantity ?? 1, 10) || 1);
+      if (!dish) return null;
+      return {
+        id: dish.id,
+        name: dish.name,
+        price: Number(dish.price),
+        quantity: qty,
+      };
+    })
+    .filter(Boolean);
+
+  if (normalizedItems.length === 0) {
+    return res.status(400).json({ error: 'Aucun plat valide trouvé dans la carte.' });
+  }
+
+  const total = normalizedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const normalizedMode = ['sur place', 'emporter', 'livraison'].includes(
+    String(mode).toLowerCase()
+  )
+    ? String(mode).toLowerCase()
+    : 'sur place';
+  const trimmedAddress = typeof address === 'string' ? address.trim() : '';
+
+  for (const item of normalizedItems) {
+    const dish = db.menu.find((d) => d.id === item.id);
+    if (dish) dish.sales = Number(dish.sales || 0) + item.quantity;
+  }
+
+  const newOrder = {
+    id: `ORD-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+    customerName: customerName.trim(),
+    phone: typeof phone === 'string' ? phone.trim() : '',
+    mode: normalizedMode,
+    address: normalizedMode === 'livraison' ? trimmedAddress : '',
+    items: normalizedItems,
+    total,
+    status: 'Reçue',
+    createdAt: new Date().toISOString(),
+  };
+
+  db.orders.unshift(newOrder);
+  writeDB(db);
+
+  broadcastEvent('new_order', newOrder);
+  res.status(201).json(newOrder);
+});
+
 // Mettre à jour le statut d'une commande
 app.patch('/api/admin/orders/:id', requireAuth, (req, res) => {
   const { status } = req.body;
@@ -232,21 +398,26 @@ app.delete('/api/admin/reservations/:id', requireAuth, (req, res) => {
 // CRUD Menu
 app.post('/api/admin/menu', requireAuth, (req, res) => {
   const db = readDB();
+  const price = Number(req.body.price);
   const newDish = {
     id: `dish-${crypto.randomUUID().slice(0, 6)}`,
-    name: req.body.name || 'Nouveau plat',
+    name:
+      typeof req.body.name === 'string' && req.body.name.trim()
+        ? req.body.name.trim()
+        : 'Nouveau plat',
     category: req.body.category || 'Plats',
-    price: Number(req.body.price) || 20,
-    description: req.body.description || '',
-    image: req.body.image || 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
-    badges: req.body.badges || [],
-    dietary: req.body.dietary || [],
-    allergens: req.body.allergens || [],
+    price: Number.isFinite(price) && price >= 0 ? price : 20,
+    description: typeof req.body.description === 'string' ? req.body.description.trim() : '',
+    image: sanitizeImage(req.body.image),
+    badges: Array.isArray(req.body.badges) ? req.body.badges : [],
+    dietary: Array.isArray(req.body.dietary) ? req.body.dietary : [],
+    allergens: Array.isArray(req.body.allergens) ? req.body.allergens : [],
     available: true,
     sales: 0,
   };
   db.menu.push(newDish);
   writeDB(db);
+  broadcastEvent('menu_updated', db.menu);
   res.status(201).json(newDish);
 });
 
@@ -255,17 +426,33 @@ app.patch('/api/admin/menu/:id', requireAuth, (req, res) => {
   const dish = db.menu.find((d) => d.id === req.params.id);
   if (!dish) return res.status(404).json({ error: 'Plat introuvable.' });
 
-  Object.assign(dish, req.body);
-  if (req.body.price !== undefined) dish.price = Number(req.body.price);
+  const { name, category, price, description, image, badges, dietary, allergens, available } =
+    req.body ?? {};
+  if (typeof name === 'string') dish.name = name.trim();
+  if (typeof category === 'string') dish.category = category;
+  if (price !== undefined) dish.price = Number(price);
+  if (typeof description === 'string') dish.description = description.trim();
+  if (image !== undefined) dish.image = sanitizeImage(image);
+  if (Array.isArray(badges)) dish.badges = badges;
+  if (Array.isArray(dietary)) dish.dietary = dietary;
+  if (Array.isArray(allergens)) dish.allergens = allergens;
+  if (typeof available === 'boolean') dish.available = available;
+
   writeDB(db);
+  broadcastEvent('menu_updated', db.menu);
   res.json(dish);
 });
 
 app.delete('/api/admin/menu/:id', requireAuth, (req, res) => {
   const db = readDB();
+  const before = db.menu.length;
   db.menu = db.menu.filter((d) => d.id !== req.params.id);
+  if (db.menu.length === before) {
+    return res.status(404).json({ error: 'Plat introuvable.' });
+  }
   writeDB(db);
-  res.json({ ok: true });
+  broadcastEvent('menu_updated', db.menu);
+  res.json({ ok: true, id: req.params.id });
 });
 
 // Réinitialiser la démo

@@ -39,13 +39,13 @@ export default function Navbar({ cartCount, onOpenCart, theme, onToggleTheme }) 
         </nav>
 
         <div className="flex items-center gap-3">
-          <button
+          {/* <button
             onClick={onToggleTheme}
             aria-label="Changer de thème"
             className="rounded-full border border-white/15 p-2 transition hover:border-amber-400 hover:text-amber-400"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          </button> */}
 
           <button
             onClick={onOpenCart}

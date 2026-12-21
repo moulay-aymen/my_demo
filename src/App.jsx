@@ -12,6 +12,16 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import AdminDashboard from './components/AdminDashboard';
+import LiveStatusTracker from './components/LiveStatusTracker';
+
+function readIdList(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(raw) ? raw.filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -21,6 +31,20 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [adminPage, setAdminPage] = useState(() => window.location.hash === '#/admin');
+
+  const [myOrderIds, setMyOrderIds] = useState(() => {
+    const list = readIdList('my_order_ids');
+    const legacy = localStorage.getItem('active_order_id');
+    return legacy && !list.includes(legacy) ? [legacy, ...list] : list;
+  });
+
+  const [myReservationIds, setMyReservationIds] = useState(() => {
+    const list = readIdList('my_reservation_ids');
+    const legacy = localStorage.getItem('active_reservation_id');
+    return legacy && !list.includes(legacy) ? [legacy, ...list] : list;
+  });
+
+  const [notice, setNotice] = useState('');
 
   // Écran d'intro cinématographique
   useEffect(() => {
@@ -87,6 +111,51 @@ export default function App() {
     setCart((prev) => prev.filter((i) => i.id !== id));
   }
 
+  function handleOrderCreated(orderId) {
+    if (!orderId) return;
+    setMyOrderIds((prev) => {
+      const next = prev.includes(orderId) ? prev : [orderId, ...prev];
+      localStorage.setItem('my_order_ids', JSON.stringify(next));
+      return next;
+    });
+    localStorage.removeItem('active_order_id');
+    setNotice('Commande envoyée ! Vous pouvez suivre son état en bas de la page.');
+    setTimeout(() => setNotice(''), 6000);
+  }
+
+  function handleReservationCreated(resId) {
+    if (!resId) return;
+    setMyReservationIds((prev) => {
+      const next = prev.includes(resId) ? prev : [resId, ...prev];
+      localStorage.setItem('my_reservation_ids', JSON.stringify(next));
+      return next;
+    });
+    localStorage.removeItem('active_reservation_id');
+    setNotice('Réservation envoyée ! Vous pouvez suivre son état en bas de la page.');
+    setTimeout(() => setNotice(''), 6000);
+  }
+
+  function handleRemoveTrackedOrder(orderId) {
+    setMyOrderIds((prev) => {
+      const next = prev.filter((id) => id !== orderId);
+      localStorage.setItem('my_order_ids', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function handleRemoveTrackedReservation(resId) {
+    setMyReservationIds((prev) => {
+      const next = prev.filter((id) => id !== resId);
+      localStorage.setItem('my_reservation_ids', JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function openAdminDashboard() {
+    window.location.hash = '#/admin';
+    setAdminPage(true);
+  }
+
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   // Page complète Admin Dashboard
@@ -97,6 +166,7 @@ export default function App() {
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onBack={() => {
           window.location.hash = '';
+          setAdminPage(false);
         }}
       />
     );
@@ -123,11 +193,18 @@ export default function App() {
         <MenuSection menu={menu} onAddToCart={addToCart} error={menuError} />
         <Gallery />
         <Testimonials />
-        <Reservation />
+        <Reservation onReservationCreated={handleReservationCreated} />
         <Contact />
       </main>
 
-      <Footer />
+      <LiveStatusTracker
+        orderIds={myOrderIds}
+        reservationIds={myReservationIds}
+        onRemoveOrderId={handleRemoveTrackedOrder}
+        onRemoveReservationId={handleRemoveTrackedReservation}
+      />
+
+      <Footer onOpenAdmin={openAdminDashboard} />
 
       <CartDrawer
         open={cartOpen}
@@ -136,7 +213,21 @@ export default function App() {
         onUpdateQty={updateQty}
         onRemove={removeFromCart}
         onClearCart={() => setCart([])}
+        onOrderCreated={handleOrderCreated}
       />
+
+      {notice && (
+        <div className="fixed bottom-4 left-1/2 z-50 w-[92vw] max-w-md -translate-x-1/2 rounded-2xl border border-amber-400/60 bg-[#111]/95 px-4 py-3 text-center text-xs text-amber-200 shadow-2xl backdrop-blur-md">
+          <p>{notice}</p>
+          <a
+            href="#suivi-direct"
+            onClick={() => setNotice('')}
+            className="mt-1.5 inline-block font-semibold text-amber-400 underline"
+          >
+            Voir le suivi en bas →
+          </a>
+        </div>
+      )}
     </div>
   );
 }

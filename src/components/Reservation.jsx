@@ -1,26 +1,29 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { CheckCircle2, Calendar, Clock, Users } from 'lucide-react';
 
-export default function Reservation() {
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [confirmation, setConfirmation] = useState(null);
+export default function Reservation({ onReservationCreated }) {
   const [form, setForm] = useState({
-    date: new Date().toISOString().split('T')[0],
-    time: '20:00',
-    guests: 2,
     name: '',
     email: '',
     phone: '',
+    date: new Date().toISOString().split('T')[0],
+    time: '20:00',
+    guests: 2,
     notes: '',
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [createdReservation, setCreatedReservation] = useState(null);
 
-  async function submit(e) {
+  function updateField(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setError('');
+
     try {
       const res = await fetch('/api/reservations', {
         method: 'POST',
@@ -29,7 +32,10 @@ export default function Reservation() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur lors de la réservation.');
-      setConfirmation(data);
+
+      setCreatedReservation(data);
+      onReservationCreated?.(data.id);
+      setForm((prev) => ({ ...prev, name: '', email: '', phone: '', notes: '' }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -37,145 +43,127 @@ export default function Reservation() {
     }
   }
 
+  function goToBottomTracker() {
+    document.getElementById('suivi-direct')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
-    <section id="reservation" className="mx-auto max-w-3xl px-6 py-24">
-      <div className="mb-10 text-center">
-        <p className="text-xs uppercase tracking-[0.35em] text-amber-400">Réservation</p>
-        <h2 className="mt-2 font-serif text-4xl md:text-5xl">Réserver votre Table</h2>
+    <section id="reservation" className="mx-auto my-20 max-w-4xl px-4 sm:px-6">
+      <div className="mb-8 text-center">
+        <p className="text-xs uppercase tracking-[0.25em] text-amber-400">Réservation</p>
+        <h2 className="mt-2 font-serif text-3xl sm:text-4xl">Réserver une Table</h2>
       </div>
 
-      <div className="glass rounded-2xl p-6 md:p-10">
-        {confirmation ? (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 text-center">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-amber-400" />
-            <h3 className="mt-4 font-serif text-3xl">Demande Confirmée</h3>
-            <p className="mt-2 text-sm opacity-75">
-              Numéro de réservation : <strong className="text-amber-400">{confirmation.id}</strong>
-            </p>
-            <p className="mt-1 text-xs opacity-60">
-              {confirmation.date} à {confirmation.time} · {confirmation.guests} couvert(s)
-            </p>
+      {createdReservation ? (
+        <div className="rounded-3xl border border-amber-400/40 bg-white/[0.03] p-8 text-center">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-amber-400" />
+          <h3 className="mt-4 font-serif text-2xl">Réservation Enregistrée</h3>
+          <p className="mt-1 text-xs opacity-75">
+            Référence : <strong className="font-mono text-amber-400">{createdReservation.id}</strong> ·{' '}
+            Statut actuel : <strong>{createdReservation.status || 'En attente'}</strong>
+          </p>
+          <p className="mx-auto mt-3 max-w-md rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-200">
+            Vous pouvez suivre l’état de votre réservation (En attente / Confirmée) en direct en bas de la page.
+          </p>
+
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
-              onClick={() => {
-                setConfirmation(null);
-                setStep(1);
-              }}
-              className="mt-6 rounded-full border border-amber-400/50 px-6 py-2 text-xs uppercase tracking-wider text-amber-300"
+              type="button"
+              onClick={goToBottomTracker}
+              className="rounded-full bg-amber-400 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-black hover:bg-amber-300"
+            >
+              Voir le suivi en bas de page
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreatedReservation(null)}
+              className="rounded-full border border-white/15 px-6 py-2.5 text-xs uppercase tracking-wider hover:border-amber-400"
             >
               Nouvelle réservation
             </button>
-          </motion.div>
-        ) : (
-          <form onSubmit={submit}>
-            {step === 1 && (
-              <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <label className="block">
-                    <span className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wider opacity-70">
-                      <Calendar className="h-3.5 w-3.5 text-amber-400" /> Date
-                    </span>
-                    <input
-                      type="date"
-                      required
-                      value={form.date}
-                      onChange={(e) => setForm({ ...form, date: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wider opacity-70">
-                      <Clock className="h-3.5 w-3.5 text-amber-400" /> Heure
-                    </span>
-                    <select
-                      value={form.time}
-                      onChange={(e) => setForm({ ...form, time: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                    >
-                      {['12:30', '13:00', '19:30', '20:00', '20:30', '21:00', '21:30'].map((t) => (
-                        <option key={t} value={t} className="bg-[#141414]">
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wider opacity-70">
-                      <Users className="h-3.5 w-3.5 text-amber-400" /> Convives
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="12"
-                      value={form.guests}
-                      onChange={(e) => setForm({ ...form, guests: e.target.value })}
-                      className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                    />
-                  </label>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="w-full rounded-full bg-amber-400 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-amber-300"
-                >
-                  Continuer
-                </button>
-              </div>
-            )}
+          </div>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="grid gap-4 rounded-3xl border border-white/10 bg-white/[0.02] p-6 sm:grid-cols-2 sm:p-8"
+        >
+          <input
+            required
+            placeholder="Nom complet"
+            value={form.name}
+            onChange={(e) => updateField('name', e.target.value)}
+            className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-xs focus:border-amber-400 focus:outline-none"
+          />
+          <input
+            type="email"
+            placeholder="Email (optionnel)"
+            value={form.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-xs focus:border-amber-400 focus:outline-none"
+          />
+          <input
+            required
+            placeholder="Téléphone"
+            value={form.phone}
+            onChange={(e) => updateField('phone', e.target.value)}
+            className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-xs focus:border-amber-400 focus:outline-none"
+          />
 
-            {step === 2 && (
-              <div className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Nom complet"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                  />
-                  <input
-                    required
-                    placeholder="Téléphone"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                  />
-                </div>
-                <input
-                  type="email"
-                  placeholder="Email (optionnel)"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                />
-                <textarea
-                  rows="2"
-                  placeholder="Allergies ou occasion particulière..."
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-sm focus:border-amber-400 focus:outline-none"
-                />
-                {error && <p className="text-xs text-red-400">{error}</p>}
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="rounded-full border border-white/15 px-6 py-3 text-xs uppercase tracking-wider"
-                  >
-                    Retour
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex-1 rounded-full bg-amber-400 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-300 disabled:opacity-50"
-                  >
-                    {loading ? 'Confirmation...' : 'Confirmer la réservation'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </form>
-        )}
-      </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className="flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-xs focus-within:border-amber-400">
+              <Calendar className="h-4 w-4 shrink-0 text-amber-400" />
+              <input
+                type="date"
+                required
+                value={form.date}
+                onChange={(e) => updateField('date', e.target.value)}
+                className="min-w-0 w-full bg-transparent text-xs focus:outline-none [color-scheme:dark]"
+              />
+            </label>
+            <label className="flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-xs focus-within:border-amber-400">
+              <Clock className="h-4 w-4 shrink-0 text-amber-400" />
+              <input
+                type="time"
+                required
+                value={form.time}
+                onChange={(e) => updateField('time', e.target.value)}
+                className="min-w-0 w-full bg-transparent text-xs focus:outline-none [color-scheme:dark]"
+              />
+            </label>
+            <label className="flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-xs focus-within:border-amber-400">
+              <Users className="h-4 w-4 shrink-0 text-amber-400" />
+              <input
+                type="number"
+                min={1}
+                max={20}
+                required
+                value={form.guests}
+                onChange={(e) => updateField('guests', Number(e.target.value))}
+                className="min-w-0 w-full bg-transparent text-xs focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <textarea
+            rows={3}
+            placeholder="Préférences de table, allergie, occasion..."
+            value={form.notes}
+            onChange={(e) => updateField('notes', e.target.value)}
+            className="rounded-xl border border-white/15 bg-black/30 px-4 py-3 text-xs focus:border-amber-400 focus:outline-none sm:col-span-2"
+          />
+
+          {error && <p className="text-xs text-red-400 sm:col-span-2">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded-full bg-amber-400 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-amber-300 sm:col-span-2"
+          >
+            {loading ? 'Envoi...' : 'Confirmer la réservation'}
+          </button>
+        </form>
+      )}
     </section>
   );
 }
