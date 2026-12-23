@@ -22,25 +22,7 @@ export default function Footer({ onOpenAdmin }) {
           )}
         </div>
 
-        {/* <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (email) setSubscribed(true);
-          }}
-          className="flex w-full max-w-sm gap-2"
-        >
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Lettre privée (email)"
-            className="flex-1 rounded-full border border-white/15 bg-transparent px-4 py-2 text-xs focus:border-amber-400 focus:outline-none"
-          />
-          <button className="rounded-full bg-amber-400 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-black hover:bg-amber-300">
-            {subscribed ? 'Inscrit ✓' : 'OK'}
-          </button>
-        </form> */}
+        
       </div>
     </footer>
   );
