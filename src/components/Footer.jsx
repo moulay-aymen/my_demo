@@ -22,7 +22,7 @@ export default function Footer({ onOpenAdmin }) {
           )}
         </div>
 
-        <form
+        {/* <form
           onSubmit={(e) => {
             e.preventDefault();
             if (email) setSubscribed(true);
@@ -40,7 +40,7 @@ export default function Footer({ onOpenAdmin }) {
           <button className="rounded-full bg-amber-400 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-black hover:bg-amber-300">
             {subscribed ? 'Inscrit ✓' : 'OK'}
           </button>
-        </form>
+        </form> */}
       </div>
     </footer>
   );
